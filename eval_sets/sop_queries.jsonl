@@ -1,0 +1,6 @@
+{"query": "Edge-Ring plasma etch RF forward power focus ring wear", "module": "ETCH", "expected_doc_id": "SOP-ETCH-114"}
+{"query": "Center bullseye CVD showerhead temperature drift", "module": "CVD", "expected_doc_id": "SOP-CVD-208"}
+{"query": "Donut annular CD hotplate zone Z2 thermal offset", "module": "LITHO", "expected_doc_id": "SOP-LITHO-089"}
+{"query": "Scratch line CMP downforce robot arm vibration burst", "module": "CMP", "expected_doc_id": "SOP-CMP-301"}
+{"query": "Loc particle cluster poor seasoning post-PM pressure spike", "module": "CVD", "expected_doc_id": "SOP-CVD-208"}
+{"query": "historical 8D Edge-Ring focus ring 412 RF hours", "module": "ETCH", "expected_doc_id": "8D-2025-0317"}
