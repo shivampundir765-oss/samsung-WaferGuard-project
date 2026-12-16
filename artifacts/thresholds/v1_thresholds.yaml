@@ -1,0 +1,3 @@
+version: v1
+operating_threshold: 0.8571428571428571
+shrinkage_lambda: 0.001

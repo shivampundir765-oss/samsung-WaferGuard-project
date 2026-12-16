@@ -1,0 +1,10 @@
+{
+  "best_val_macro_f1": 1.0,
+  "best_val_cwr": 1.0,
+  "test_macro_f1": 1.0,
+  "scratch_recall": 1.0,
+  "donut_recall": 1.0,
+  "zero_day_auroc": 1.0,
+  "false_alarm_rate": 0.0,
+  "severity_mae": 1.8946157370294843
+}
