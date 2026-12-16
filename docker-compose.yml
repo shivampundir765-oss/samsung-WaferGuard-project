@@ -1,0 +1,12 @@
+services:
+  waferguard-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - WAFERGUARD_LLM_PROVIDER=local
+      - WAFERGUARD_LLM_BASE_URL=http://host.docker.internal:11434
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./eval_sets:/app/eval_sets
