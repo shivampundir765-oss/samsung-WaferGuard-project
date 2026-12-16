@@ -1,0 +1,38 @@
+seed: 2026
+image_size: 64
+in_channels: 3
+latent_dim: 256
+sensor_summary_dim: 48
+
+classes:
+  - Center
+  - Donut
+  - Edge-Loc
+  - Edge-Ring
+  - Loc
+  - Scratch
+  - none
+
+zero_day_classes:
+  - Near-full
+  - Random
+
+cost_weights:
+  Scratch: 5.0
+  Donut: 4.0
+  Edge-Ring: 3.0
+  Center: 3.0
+  Loc: 2.0
+  Edge-Loc: 2.0
+  none: 1.0
+
+training:
+  batch_size: 128
+  epochs: 35
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  focal_gamma: 2.0
+  lambda_recon: 1.0
+  lambda_severity: 0.25
+  amp: true
+  early_stopping_patience: 7

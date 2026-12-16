@@ -1,0 +1,13 @@
+novelty:
+  shrinkage_lambda: 1.0e-3
+  fdr_q: 0.05
+  k_sigma: 3.0
+  percentile: 99.0
+  operating_threshold: null  # populated after Week 2 calibration
+
+evidence:
+  cohort_window_hours: 4
+  merge_asof_tolerance_s: 30
+  skew_search_range_s: 120
+  min_yield_lift: 1.5
+  min_sensor_z: 2.0

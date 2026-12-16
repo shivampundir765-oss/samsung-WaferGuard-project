@@ -1,0 +1,84 @@
+# Fixed mapping from well-populated UCI SECOM columns (0-indexed) to fab chamber sensors.
+# Physical scaling: value = setpoint + scale * z_secom
+seed: 2026
+sampling_interval_s: 10
+
+sensors:
+  RF_FWD_PWR_W:
+    secom_col: 0
+    setpoint: 1200.0
+    scale: 25.0
+    module_families: [ETCH, CVD]
+  RF_REFL_PWR_W:
+    secom_col: 1
+    setpoint: 18.0
+    scale: 4.5
+    module_families: [ETCH, CVD]
+  CHMBR_PRESS_mTorr:
+    secom_col: 2
+    setpoint: 45.0
+    scale: 2.0
+    module_families: [ETCH, CVD]
+  THROTTLE_VALVE_POS_pct:
+    secom_col: 3
+    setpoint: 52.0
+    scale: 3.0
+    module_families: [ETCH, CVD]
+  ESC_TEMP_C:
+    secom_col: 4
+    setpoint: 65.0
+    scale: 1.2
+    module_families: [ETCH]
+  HE_BACKSIDE_PRESS_Torr:
+    secom_col: 5
+    setpoint: 12.0
+    scale: 0.5
+    module_families: [ETCH]
+  GAS_CF4_sccm:
+    secom_col: 6
+    setpoint: 180.0
+    scale: 5.0
+    module_families: [ETCH]
+  GAS_O2_sccm:
+    secom_col: 7
+    setpoint: 40.0
+    scale: 2.0
+    module_families: [ETCH, CVD]
+  SHOWERHEAD_TEMP_C:
+    secom_col: 8
+    setpoint: 220.0
+    scale: 2.5
+    module_families: [CVD]
+  HOTPLATE_Z1_C:
+    secom_col: 9
+    setpoint: 110.0
+    scale: 0.25
+    module_families: [LITHO]
+  HOTPLATE_Z2_C:
+    secom_col: 10
+    setpoint: 110.0
+    scale: 0.25
+    module_families: [LITHO]
+  HOTPLATE_Z3_C:
+    secom_col: 11
+    setpoint: 110.0
+    scale: 0.25
+    module_families: [LITHO]
+  CMP_DOWNFORCE_psi:
+    secom_col: 12
+    setpoint: 4.5
+    scale: 0.25
+    module_families: [CMP]
+  ROBOT_ARM_VIB_g:
+    secom_col: 13
+    setpoint: 0.08
+    scale: 0.02
+    module_families: [ETCH, CVD, LITHO, CMP]
+
+derived_sensors:
+  CMP_PAD_TEMP_C:
+    setpoint: 48.0
+    scale: 1.0
+  RF_HOURS:
+    wet_clean_limit_h: 400.0
+    dry_clean_interval_h: 50.0

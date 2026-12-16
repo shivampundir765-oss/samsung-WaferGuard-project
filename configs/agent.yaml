@@ -1,0 +1,14 @@
+agent:
+  max_loops: 4
+  min_hypotheses: 2
+  provider: local
+  model_name: qwen2.5:7b-instruct
+  temperature: 0.0
+  circuit_breaker:
+    failure_threshold: 3
+    recovery_s: 30.0
+  rag:
+    embedding_model: BAAI/bge-small-en-v1.5
+    top_k: 4
+    dense_weight: 0.65
+    bm25_weight: 0.35
