@@ -228,7 +228,7 @@ async def run_perf_benchmarks(
         t0 = time.perf_counter()
         await store.cohort(
             str(sample_step["chamber_id"]),
-            pd.Timestamp(str(sample_step["track_out_ts"])).to_pydatetime(),
+            pd.Timestamp(str(sample_step["track_out_ts"])).floor("us").to_pydatetime(),
             timedelta(hours=4),
         )
         cohort_ms.append((time.perf_counter() - t0) * 1000.0)

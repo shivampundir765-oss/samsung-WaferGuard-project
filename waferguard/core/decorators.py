@@ -15,7 +15,7 @@ from typing import Any, Literal, ParamSpec, TypeVar
 
 import structlog
 
-from waferguard.core.audit import HashChainAuditLog
+from waferguard.core.audit import HashChainAuditLog, get_audit_log
 
 logger = structlog.get_logger(__name__)
 
@@ -176,7 +176,7 @@ def immutable_audit_log(
             target = log_path
         else:
             target = Path("artifacts/audit/audit_log.jsonl")
-        return HashChainAuditLog(target)
+        return get_audit_log(target)
 
     def _decorator(func: Callable[P, R]) -> Callable[P, R]:
         if inspect.iscoroutinefunction(func):

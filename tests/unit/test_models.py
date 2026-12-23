@@ -175,6 +175,18 @@ def test_novelty_calibrator_and_model_registry_roundtrip(tmp_path: Path) -> None
     batch = torch.rand(4, 3, 64, 64)
     sigs = engine.analyze(batch)
     assert len(sigs) == 4
+    assert all(s.novelty.mahalanobis == 0.0 for s in sigs)
+
+    # When calibrator is provided, real Mahalanobis distances are computed
+    cal_full = NoveltyCalibrator().fit(
+        rng.normal(0.0, 0.2, size=(120, 256)),
+        rng.uniform(0.005, 0.02, size=120),
+        fdr_q=0.05,
+    )
+    engine_cal = WaferVisionEngine(loaded_model, calibrator=cal_full)
+    sigs_cal = engine_cal.analyze(batch)
+    assert len(sigs_cal) == 4
+    assert all(s.novelty.mahalanobis > 0.0 for s in sigs_cal)
 
 
 def test_train_pipeline_and_polar_baseline_end_to_end(tmp_path: Path) -> None:

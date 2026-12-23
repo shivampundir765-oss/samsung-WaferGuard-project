@@ -64,9 +64,14 @@ class WaferGuardAgent:
         target_mod = SIGNATURE_TO_MODULE.get(signature, "ETCH")
 
         raw_suspects: list[Suspect] = []
-        for row in lot_steps.itertuples(index=False):
-            cham = str(row.chamber_id)
-            mod = str(row.module)
+        for cham_val, mod_val, ts_val in zip(
+            lot_steps["chamber_id"].tolist(),
+            lot_steps["module"].tolist(),
+            lot_steps["track_out_ts"].tolist(),
+            strict=True,
+        ):
+            cham = str(cham_val)
+            mod = str(mod_val)
             if cham in already_tested:
                 continue
             prior = (
@@ -74,7 +79,7 @@ class WaferGuardAgent:
                 if mod == target_mod
                 else (1.5 if mod in {"ETCH", "CVD", "LITHO", "CMP"} else 0.5)
             )
-            ts = pd.Timestamp(str(row.track_out_ts)).to_pydatetime()
+            ts = pd.Timestamp(str(ts_val)).floor("us").to_pydatetime()
             raw_suspects.append(Suspect(chamber_id=cham, module=mod, ts=ts, prior_score=prior))
 
         # DownstreamBlameGate: exclude INSP / METRO / TEST tools from candidates

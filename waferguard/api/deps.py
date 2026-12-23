@@ -91,6 +91,7 @@ def build_service_container(settings: Settings | None = None) -> ServiceContaine
             device="cpu",
             novelty_threshold=calibrator.operating_threshold_,
             model_version=latest_dir.name,
+            calibrator=calibrator,
         )
     else:
         vision_engine = WaferVisionEngine(WaferNetHybrid(), device="cpu", model_version="v0-init")

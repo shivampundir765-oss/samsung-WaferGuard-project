@@ -147,7 +147,7 @@ async def test_end_to_end_fab_context_telemetry_and_concurrent_cohort(
         Suspect(
             chamber_id=str(row.chamber_id),
             module=str(row.module),
-            ts=pd.Timestamp(row.track_out_ts).to_pydatetime(),
+            ts=pd.Timestamp(row.track_out_ts).floor("us").to_pydatetime(),
         )
         for row in sample_steps.itertuples(index=False)
     ]

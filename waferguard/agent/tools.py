@@ -18,8 +18,8 @@ from waferguard.agent.gates import (
     DownstreamBlameGate,
     FalsificationGate,
 )
-from waferguard.core.audit import HashChainAuditLog
-from waferguard.core.decorators import immutable_audit_log, timed
+from waferguard.core.audit import get_audit_log
+from waferguard.core.decorators import timed
 from waferguard.core.protocols import TelemetryStore
 from waferguard.domain.descriptors import CohortStats
 from waferguard.domain.schemas import (
@@ -89,7 +89,6 @@ class AgentToolkit:
         )
 
     @timed(budget_ms=1500.0)
-    @immutable_audit_log(event="tool_call")
     def analyze_wafer_vision_signature(
         self,
         wafer_ids: list[str],
@@ -231,7 +230,7 @@ class AgentToolkit:
         digest = hashlib.sha256(
             json.dumps(output, sort_keys=True, default=str).encode("utf-8")
         ).hexdigest()
-        return HashChainAuditLog(self.audit_log_path).append(
+        return get_audit_log(self.audit_log_path).append(
             event="tool_call",
             function=function,
             case_id=case_id,

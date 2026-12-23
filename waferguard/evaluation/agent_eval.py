@@ -60,6 +60,7 @@ async def evaluate_agent_cases(
             model,
             novelty_threshold=calibrator.operating_threshold_,
             model_version=ver_dirs[-1].name,
+            calibrator=calibrator,
         )
     else:
         vision_engine = WaferVisionEngine(WaferNetHybrid())

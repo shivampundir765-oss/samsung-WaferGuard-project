@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 from pathlib import Path
 from typing import Any
 
@@ -164,7 +165,7 @@ def build_fab_context(
         med_dies = int(grp["die_count"].median())
         product = "DRAM-A" if med_dies < 400 else ("DRAM-B" if med_dies < 1200 else "LOGIC-C")
 
-        t_cursor = base_ts + pd.Timedelta(hours=float(lot_offsets_h[idx]))
+        t_cursor = base_ts + timedelta(hours=float(lot_offsets_h[idx]))
         start_ts = t_cursor
         root_family = SIGNATURE_TO_MODULE.get(dominant)
         root_chamber_id: str | None = None
@@ -174,7 +175,7 @@ def build_fab_context(
             chamber_id = chamber_pool[int(rng.integers(0, len(chamber_pool)))]
             dur_h = float(rng.uniform(2.0, 6.0))
             t_in = t_cursor
-            t_out = t_cursor + pd.Timedelta(hours=dur_h)
+            t_out = t_cursor + timedelta(hours=dur_h)
             step_rows.append(
                 {
                     "lot_id": lot_id,
@@ -259,8 +260,8 @@ def build_fab_context(
         t_points: list[pd.Timestamp] = []
         for ts_out in pd.to_datetime(cham_steps["track_out_ts"], utc=True):
             grid_ts = pd.date_range(
-                ts_out - pd.Timedelta(minutes=20),
-                ts_out + pd.Timedelta(minutes=10),
+                ts_out - timedelta(minutes=20),
+                ts_out + timedelta(minutes=10),
                 freq="10s",
                 tz="UTC",
             )
@@ -271,8 +272,8 @@ def build_fab_context(
         t_max = pd.to_datetime(cham_steps["track_out_ts"], utc=True).max()
         pm_span = max((t_max - t_min).total_seconds(), 7200.0)
         for p_k in range(2):
-            pm_end = t_min + pd.Timedelta(seconds=(p_k + 1) * pm_span / 3.0)
-            pm_start = pm_end - pd.Timedelta(minutes=30)
+            pm_end = t_min + timedelta(seconds=(p_k + 1) * pm_span / 3.0)
+            pm_start = pm_end - timedelta(minutes=30)
             pm_type = "WET_CLEAN" if p_k == 0 else "DRY_CLEAN"
             note = (
                 "Replaced focus ring and verified RF match."
@@ -292,8 +293,8 @@ def build_fab_context(
             )
             pm_counter += 1
             pm_grid = pd.date_range(
-                pm_end - pd.Timedelta(minutes=5),
-                pm_end + pd.Timedelta(minutes=5),
+                pm_end - timedelta(minutes=5),
+                pm_end + timedelta(minutes=5),
                 freq="10s",
                 tz="UTC",
             )
@@ -307,7 +308,7 @@ def build_fab_context(
         cham_data: dict[str, Any] = {
             "chamber_id": pd.Categorical([chamber_id] * n_t),
             # Apply tool clock skew to recorded telemetry timestamps
-            "ts": unique_ts + pd.Timedelta(seconds=skew_s),
+            "ts": unique_ts + timedelta(seconds=skew_s),
         }
         for s_idx, s_name in enumerate(sensor_names):
             spec = sensor_specs[s_name]
@@ -327,17 +328,15 @@ def build_fab_context(
             pd.Timestamp(str(r["end_ts"])) for r in pm_rows if r["chamber_id"] == chamber_id
         ]
         for pm_end in pm_cham_ends:
-            after_pm = cham_data["ts"] >= (pm_end + pd.Timedelta(seconds=skew_s))
-            step_window = after_pm & (
-                cham_data["ts"] <= (pm_end + pd.Timedelta(seconds=skew_s + 120))
-            )
+            after_pm = cham_data["ts"] >= (pm_end + timedelta(seconds=skew_s))
+            step_window = after_pm & (cham_data["ts"] <= (pm_end + timedelta(seconds=skew_s + 120)))
             cham_data["CHMBR_PRESS_mTorr"][step_window] += np.float32(18.0)
 
         # Inject drift signatures around root-cause events (in tool clock)
         for ev_ts, sig in drift_by_chamber[chamber_id]:
-            ev_tool_ts = ev_ts + pd.Timedelta(seconds=skew_s)
-            win = (cham_data["ts"] >= ev_tool_ts - pd.Timedelta(hours=2)) & (
-                cham_data["ts"] <= ev_tool_ts + pd.Timedelta(hours=2)
+            ev_tool_ts = ev_ts + timedelta(seconds=skew_s)
+            win = (cham_data["ts"] >= ev_tool_ts - timedelta(hours=2)) & (
+                cham_data["ts"] <= ev_tool_ts + timedelta(hours=2)
             )
             if not np.any(win):
                 continue

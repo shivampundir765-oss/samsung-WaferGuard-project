@@ -110,3 +110,18 @@ class HashChainAuditLog:
                     )
                 expected_prev = actual_hash
         return True
+
+
+_AUDIT_CACHE_LOCK = threading.Lock()
+_AUDIT_LOG_CACHE: dict[Path, HashChainAuditLog] = {}
+
+
+def get_audit_log(path: Path) -> HashChainAuditLog:
+    """Return a shared HashChainAuditLog instance per resolved path for lock safety."""
+    resolved = path.resolve()
+    with _AUDIT_CACHE_LOCK:
+        instance = _AUDIT_LOG_CACHE.get(resolved)
+        if instance is None:
+            instance = HashChainAuditLog(resolved)
+            _AUDIT_LOG_CACHE[resolved] = instance
+        return instance

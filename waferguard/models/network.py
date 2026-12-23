@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import numpy as np
 import torch
@@ -14,6 +15,9 @@ from waferguard.domain.descriptors import NoveltyVerdict, VisionSignature
 from waferguard.features.polar import extract_polar_features
 from waferguard.models.blocks import ResidualBlock, SpatialAttention
 from waferguard.models.losses import per_sample_masked_recon_mse
+
+if TYPE_CHECKING:
+    from waferguard.models.novelty import NoveltyCalibrator
 
 
 @dataclass(slots=True)
@@ -120,11 +124,15 @@ class WaferVisionEngine:
         device: str = "cpu",
         novelty_threshold: float = 0.9,
         model_version: str = "v1",
+        calibrator: NoveltyCalibrator | None = None,
     ) -> None:
         self.model = model.to(device).eval()
         self.device = torch.device(device)
-        self.novelty_threshold = novelty_threshold
+        self.novelty_threshold = (
+            calibrator.operating_threshold_ if calibrator is not None else novelty_threshold
+        )
         self.model_version = model_version
+        self.calibrator = calibrator
 
     @timed(budget_ms=30.0)
     def analyze(self, batch: torch.Tensor) -> list[VisionSignature]:
@@ -152,8 +160,16 @@ class WaferVisionEngine:
 
         results: list[VisionSignature] = []
         probs_np = probs.cpu().numpy()
-        mse_np = recon_mse.cpu().numpy()
+        mse_np = recon_mse.cpu().numpy().astype(np.float64)
+        emb_np = out.embedding.cpu().numpy().astype(np.float64)
         sev_np = out.severity.cpu().numpy()
+
+        if self.calibrator is not None:
+            mahal_np = self.calibrator.mahalanobis_distance(emb_np)
+            score_np = self.calibrator.score(emb_np, mse_np)
+        else:
+            mahal_np = np.zeros(len(mse_np), dtype=np.float64)
+            score_np = np.minimum(1.0, mse_np * 5.0)
 
         for i in range(batch.shape[0]):
             cls_idx = int(pred_indices[i].item())
@@ -162,10 +178,11 @@ class WaferVisionEngine:
                 name: round(float(probs_np[i, j]), 4) for j, name in enumerate(KNOWN_CLASSES)
             }
             mse_val = float(mse_np[i])
-            novelty_score = min(1.0, mse_val * 5.0)
+            mahal_val = float(mahal_np[i])
+            novelty_score = float(score_np[i])
             verdict = NoveltyVerdict(
                 recon_mse=round(mse_val, 5),
-                mahalanobis=0.0,
+                mahalanobis=round(mahal_val, 4),
                 score=round(novelty_score, 4),
                 is_novel=novelty_score >= self.novelty_threshold,
             )
